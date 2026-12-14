@@ -1,120 +1,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Calculator</title>
-    <style>
-* {
-    box-sizing: border-box;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #eef1f6;
-    font-family: Arial, sans-serif;
-}
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      background: #afcdf2;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
 
-.calculator {
-    width: 90%;
-    max-width: 360px;
-    padding: 24px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
+    .card {
+      width: 100%;
+      max-width: 570px;
+      padding: 30px 35px 47px;
+      background: #f4ecee;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
 
-h2, h3 {
-    text-align: center;
-}
+    h1 {
+      margin-bottom: 24px;
+      font-family: "Times New Roman", serif;
+      font-size: 30px;
+      text-decoration: underline;
+    }
 
-label {
-    display: block;
-    margin: 12px 0 6px;
-}
+    .field { margin-bottom: 20px; }
 
-input {
-    width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-}
+    label {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+    }
 
-.buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 18px;
-}
+    input {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      font-size: 17px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      outline: none;
+    }
 
-button {
-    padding: 10px;
-    font-size: 14px;
-    color: #fff;
-    background: #2563eb;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
+    input:focus { border-color: #1a73e8; }
+    input.invalid { border-color: #d93025; }
 
-button:hover {
-    background: #1d4ed8;
-}
-    </style>
+    .error {
+      min-height: 23px;
+      margin-top: 5px;
+      color: #d93025;
+      font-size: 17px;
+    }
+
+    button {
+      width: 100%;
+      height: 48px;
+      font-size: 20px;
+      color: #fff;
+      background: #1a73e8;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1666d0; }
+
+    #success {
+      margin-top: 15px;
+      text-align: center;
+      color: #188038;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
-    <div class="calculator">
-        <h2>Simple Calculator</h2>
-        <label for="num1">Enter First Number</label>
-        <input type="number" id="num1">
-        <label for="num2">Enter Second Number</label>
-        <input type="number" id="num2">
-        <div class="buttons">
-            <button onclick="add()">Addition (+)</button>
-            <button onclick="subtract()">Subtraction (-)</button>
-            <button onclick="multiply()">Multiplication (*)</button>
-            <button onclick="divide()">Division (/)</button>
-        </div>
-        <h3 id="result">Result: 0</h3>
-    </div>
-    <script>
-function calculate(operation) {
-    const first = document.getElementById("num1").value;
-    const second = document.getElementById("num2").value;
-    const result = document.getElementById("result");
+  <div class="card">
+    <h1>CREATE ACCOUNT</h1>
 
-    if (first === "" || second === "") {
-        result.textContent = "Please enter both numbers";
-        return;
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="At least 3 characters">
+        <div class="error"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <div class="error"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Min 8 chars, 1 number">
+        <div class="error"></div>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input type="password" id="confirm" placeholder="Re-enter password">
+        <div class="error"></div>
+      </div>
+
+      <button type="submit">Register</button>
+      <p id="success" role="status"></p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const success = document.getElementById("success");
+
+    // Each rule returns an error message, or "" if the value is valid
+    const rules = {
+      username: v => {
+        if (!v.trim()) return "Username is required.";
+        if (v.trim().length < 3) return "Username must be at least 3 characters.";
+        return "";
+      },
+      email: v => {
+        if (!v.trim()) return "Email is required.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return "Enter a valid email address.";
+        return "";
+      },
+      password: v => {
+        if (v.length < 8) return "Password must be at least 8 characters.";
+        if (!/\d/.test(v)) return "Password must contain at least 1 number.";
+        return "";
+      },
+      confirm: v => {
+        if (!v) return "Please confirm your password.";
+        if (v !== document.getElementById("password").value) return "Passwords do not match.";
+        return "";
+      }
+    };
+
+    function validate(id) {
+      const input = document.getElementById(id);
+      const message = rules[id](input.value);
+      input.classList.toggle("invalid", message !== "");
+      input.nextElementSibling.textContent = message;
+      return message === "";
     }
 
-    const a = Number(first);
-    const b = Number(second);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      // map() checks every field, so all errors show at once
+      const allValid = Object.keys(rules).map(validate).every(Boolean);
+      success.textContent = allValid ? "Registration successful!" : "";
+      if (allValid) form.reset();
+    });
 
-    if (operation === "/" && b === 0) {
-        result.textContent = "Cannot divide by zero";
-        return;
-    }
+    // Show the error as soon as the user leaves a field
+    form.addEventListener("focusout", e => {
+      if (e.target.tagName === "INPUT") validate(e.target.id);
+    });
 
-    let answer;
-    if (operation === "+") answer = a + b;
-    else if (operation === "-") answer = a - b;
-    else if (operation === "*") answer = a * b;
-    else answer = a / b;
-
-    // Trim floating-point noise, e.g. 0.1 + 0.2
-    result.textContent = "Result: " + Number(answer.toPrecision(12));
-}
-
-function add() { calculate("+"); }
-function subtract() { calculate("-"); }
-function multiply() { calculate("*"); }
-function divide() { calculate("/"); }
-    </script>
+    // Re-check a field while typing, once it has shown an error
+    form.addEventListener("input", e => {
+      success.textContent = "";
+      if (e.target.classList.contains("invalid")) validate(e.target.id);
+      const confirm = document.getElementById("confirm");
+      if (e.target.id === "password" && confirm.value) validate("confirm");
+    });
+  </script>
 </body>
 </html>
